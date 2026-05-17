@@ -32,6 +32,12 @@
 
 -DLOCK_ON_FIRST_CONNECTION
 
+# Initial packet rate for TX model configs created on first boot or after a TX config reset.
+# Existing saved model settings still take precedence. Use a rate enum supported by the target radio.
+# Examples: RATE_LORA_2G4_250HZ, RATE_LORA_900_200HZ
+# Unsupported values fall back to the target's normal default packet rate.
+#-DDEFAULT_TX_PACKET_RATE=RATE_LORA_2G4_250HZ
+
 # For TX devices with fans, FAN_MIN_RUNTIME keeps the fan running even after the power level has
 # dropped below the configured Fan Threshold. This prevents the fan from turning on and off every
 # few seconds if the power level is constantly changing.
