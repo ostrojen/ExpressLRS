@@ -741,6 +741,27 @@ TxConfig::SetPTREnableChannel(uint8_t ptrEnableChannel)
     }
 }
 
+static uint8_t GetDefaultTxRate()
+{
+#if defined(DEFAULT_TX_PACKET_RATE)
+    uint8_t defaultRate;
+    if (enumRatetoIndex(DEFAULT_TX_PACKET_RATE, defaultRate) && isSupportedRFRate(defaultRate))
+    {
+        return defaultRate;
+    }
+#endif
+
+#if defined(RADIO_SX127X)
+    return enumRatetoIndexSafe(RATE_LORA_900_200HZ);
+#elif defined(RADIO_LR1121)
+    return enumRatetoIndexSafe(POWER_OUTPUT_VALUES_COUNT == 0 ? RATE_LORA_2G4_250HZ : RATE_LORA_900_200HZ);
+#elif defined(RADIO_SX128X)
+    return enumRatetoIndexSafe(RATE_LORA_2G4_250HZ);
+#else
+#error Invalid radio configuration!
+#endif
+}
+
 void
 TxConfig::SetDefaults(bool commit)
 {
@@ -778,13 +799,7 @@ TxConfig::SetDefaults(bool commit)
     for (unsigned i=0; i<CONFIG_TX_MODEL_CNT; i++)
     {
         SetModelId(i);
-        #if defined(RADIO_SX127X)
-            SetRate(enumRatetoIndexSafe(RATE_LORA_900_200HZ));
-        #elif defined(RADIO_LR1121)
-            SetRate(enumRatetoIndexSafe(POWER_OUTPUT_VALUES_COUNT == 0 ? RATE_LORA_2G4_250HZ : RATE_LORA_900_200HZ));
-        #elif defined(RADIO_SX128X)
-            SetRate(enumRatetoIndexSafe(RATE_LORA_2G4_250HZ));
-        #endif
+        SetRate(GetDefaultTxRate());
         SetPower(POWERMGNT::getDefaultPower());
 #if defined(PLATFORM_ESP32)
         // ESP32 nvs needs to commit every model
